@@ -71,7 +71,6 @@ createRecordUrl from the service. Note the lowercase `l` in the service path.
   → fahrrad links to app_id 6b2ba1f3b3faf685313a5f7e
   → mechaniker links to app_id 6b2ba1f218f5ffd670b419c1
 - Ersatzteile (ersatzteile): auftrag!^[applookup/select], bezeichnung!^[string/text], menge!^[number], einzelpreis!^[number]
-  ≡ 4 records at build time
   ◈ auftrag → record (auftraege, EntitySelectStep)
   ⚙ getErsatzteile() · getErsatzteileEntry(id) · createErsatzteileEntry(fields) · updateErsatzteileEntry(id, fields) · deleteErsatzteileEntry(id) · queryErsatzteile({ filter, orderby, limit, offset, fields }) · countErsatzteile(filter?)
   ✚ EnrichedErsatzteile adds ONLY auftragName — via enrichErsatzteile(ersatzteile, { auftraegeMap }), all maps required

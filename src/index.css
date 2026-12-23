@@ -321,14 +321,17 @@
   --info-border: #1e3a8a;            /* klar: color-background-info-secondary */
   --nav-here: #e2540e;               /* klar: color-text-brand-primary */
 
-  /* The dark halves of klar-shadow-panels / klar-shadow-modal, nothing added: until 0.0.711 every
-     elevation also drew a 1px hairline and a heavier shadow of our own, and a card here looked unlike a
-     panel of the shell next to it. */
-  --elevation-sm: 0 0 1rem #00000029;
-  --elevation-md: 0 0 1rem #00000029;
-  --elevation-lg: 0 0.5rem 1rem #00000029;
-  --elevation-xl: 0 0.5rem 1rem #00000029;
-  --elevation-2xl: 0 0.5rem 1rem #00000029;
+  /* The dark halves of klar-shadow-panels / klar-shadow-modal — and a 1px line in
+     color-border-default-tertiary (#2a2928) around it. The shadows of our own are gone (0.0.712); the line
+     had to come back (0.0.713): a shadow does not show on a dark page, and a card that has no border of its
+     own — every card an agent writes is `bg-card shadow-lg` — ran into the page (#1b1a19 on #1f1f1f,
+     measured on Ci04). It is the border the DS gives a panel, drawn as a ring because the elevation is the
+     only thing such a card carries. */
+  --elevation-sm: 0 0 0 1px #2a2928, 0 0 1rem #00000029;
+  --elevation-md: 0 0 0 1px #2a2928, 0 0 1rem #00000029;
+  --elevation-lg: 0 0 0 1px #2a2928, 0 0.5rem 1rem #00000029;
+  --elevation-xl: 0 0 0 1px #2a2928, 0 0.5rem 1rem #00000029;
+  --elevation-2xl: 0 0 0 1px #2a2928, 0 0.5rem 1rem #00000029;
 }
 /* ── The palette, mirrored ──────────────────────────────────────────────
  * Tailwind's palette classes resolve to `--color-<hue>-<step>`. In the dark
