@@ -109,8 +109,8 @@ function only<T extends Record<string, unknown>>(obj: T | undefined, keys: strin
   return out as T;
 }
 
-function hasValues(form: StepForm): boolean {
-  return form.keys.some(k => !isEmptyValue(form.values[k]));
+function hasValues(form: StepForm, keys: readonly string[] = form.keys): boolean {
+  return keys.some(k => !isEmptyValue(form.values[k]));
 }
 
 export function useErsatzteileErfassenFlow(options: ErsatzteileErfassenFlowOptions = {}) {

@@ -1934,7 +1934,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "fields": {
           "mechaniker_vorname": "First Name",
           "mechaniker_nachname": "Last Name",
-          "kuerzel": "Initials"
+          "kuerzel": "Abbreviation"
         },
         "lookups": {}
       },
@@ -1955,7 +1955,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "fields": {
           "fahrrad": "Bicycle",
           "mechaniker": "Mechanics",
-          "annahmedatum": "Intake Date",
+          "annahmedatum": "Received Date",
           "abholtermin": "Pickup Date",
           "status": "Status",
           "beschreibung": "Description"
@@ -1974,7 +1974,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b2ba1f5a31b60172b08583f",
         "fields": {
           "auftrag": "Order",
-          "bezeichnung": "Description",
+          "bezeichnung": "Name",
           "menge": "Quantity",
           "einzelpreis": "Unit Price (€)"
         },

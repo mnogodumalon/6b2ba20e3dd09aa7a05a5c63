@@ -14,7 +14,7 @@ index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 219 scaffold files:
+Generated 220 scaffold files:
   - src/App.tsx
   - src/main.tsx
   - src/components/AppRouter.tsx
@@ -58,6 +58,7 @@ Generated 219 scaffold files:
   - src/config/form-enhancements/types.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
+  - scripts/keep-placeholders.mjs
   - src/config/intents.ts
   - src/components/IntentsNav.tsx
   - src/components/NavRows.tsx

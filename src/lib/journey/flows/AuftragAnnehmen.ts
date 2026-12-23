@@ -117,8 +117,8 @@ function only<T extends Record<string, unknown>>(obj: T | undefined, keys: strin
   return out as T;
 }
 
-function hasValues(form: StepForm): boolean {
-  return form.keys.some(k => !isEmptyValue(form.values[k]));
+function hasValues(form: StepForm, keys: readonly string[] = form.keys): boolean {
+  return keys.some(k => !isEmptyValue(form.values[k]));
 }
 
 export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {}) {
@@ -126,16 +126,18 @@ export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {})
   const kunden = useStepForm('kunden', {
     fields: ["email", "telefon", "kunde_vorname", "kunde_nachname"],
     steps: only(steps, ["email", "telefon", "kunde_vorname", "kunde_nachname"]) as Record<string, number>,
-    // created only when the person fills something: empty, it asks for nothing and has no answers
-    optional: true,
+    // created only when the person TYPES something (a pick this form carries does not begin it):
+    // empty, it asks for nothing and has no answers
+    optional: ["email", "telefon", "kunde_vorname", "kunde_nachname"],
     initial: only(options.initial as FormValues | undefined, ["email", "telefon", "kunde_vorname", "kunde_nachname"]),
     messages: only(options.messages as Record<string, string> | undefined, ["email", "telefon", "kunde_vorname", "kunde_nachname"]),
   });
   const fahrraeder = useStepForm('fahrraeder', {
     fields: ["kunde", "marke", "modell", "rahmennummer"],
     steps: only(steps, ["kunde", "marke", "modell", "rahmennummer"]) as Record<string, number>,
-    // created only when the person fills something: empty, it asks for nothing and has no answers
-    optional: true,
+    // created only when the person TYPES something (a pick this form carries does not begin it):
+    // empty, it asks for nothing and has no answers
+    optional: ["marke", "modell", "rahmennummer"],
     initial: only(options.initial as FormValues | undefined, ["kunde", "marke", "modell", "rahmennummer"]),
     messages: only(options.messages as Record<string, string> | undefined, ["kunde", "marke", "modell", "rahmennummer"]),
   });
@@ -198,8 +200,8 @@ export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {})
     mechaniker: { ...searches.mechaniker, select: { ...searches.mechaniker.select, create: false as boolean, hint: hintFor('mechaniker', 'mechaniker', null as PickWhere | null) } },
   };
 
-  const kundenFilled = hasValues(kunden);
-  const fahrraederFilled = hasValues(fahrraeder);
+  const kundenFilled = hasValues(kunden, ["email", "telefon", "kunde_vorname", "kunde_nachname"]);
+  const fahrraederFilled = hasValues(fahrraeder, ["marke", "modell", "rahmennummer"]);
   const plan: PlanStep[] = [
     ...(kundenFilled ? [{
       key: 'kunden', entity: 'kunden', form: kunden, label: nounOne('kunden', entityLabel('kunden')),    } as PlanStep] : []),
