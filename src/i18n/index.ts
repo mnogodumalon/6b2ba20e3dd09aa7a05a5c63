@@ -1955,7 +1955,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "fields": {
           "fahrrad": "Bicycle",
           "mechaniker": "Mechanics",
-          "annahmedatum": "Received Date",
+          "annahmedatum": "Intake Date",
           "abholtermin": "Pickup Date",
           "status": "Status",
           "beschreibung": "Description"
@@ -1974,7 +1974,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b2ba1f5a31b60172b08583f",
         "fields": {
           "auftrag": "Order",
-          "bezeichnung": "Name",
+          "bezeichnung": "Description",
           "menge": "Quantity",
           "einzelpreis": "Unit Price (€)"
         },
