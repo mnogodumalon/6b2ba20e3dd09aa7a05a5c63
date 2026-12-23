@@ -137,7 +137,7 @@ interface ConfirmProps {
 function ConfirmPrompt({ open, title, description, confirmLabel, onCancel, onConfirm, destructive }: ConfirmProps) {
   return (
     <Dialog open={open} onOpenChange={v => !v && onCancel()}>
-      <DialogContent>
+      <DialogContent aria-modal="true">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

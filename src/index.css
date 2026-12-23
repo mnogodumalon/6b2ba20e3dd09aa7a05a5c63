@@ -87,6 +87,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
   --color-info: var(--info);
   --color-info-border: var(--info-border);
   --color-text-subtle: var(--text-subtle);
@@ -220,6 +221,8 @@
   --border: #e5e7eb;                 /* klar: color-border-default-secondary */
   --input: #d9d9d9;                  /* klar: color-text-default-tertiary */
   --ring: #c94300;                   /* klar: color-border-brand-primary */
+  --field-focus: #767676;            /* klar: color-border-default-primary */
+  --scrim: #9b9b9b80;                /* klar: color-background-disabled-overlay */
 
   --chart-1: #c94300;                /* klar: color-background-brand-primary */
   --chart-2: #1e40af;                /* klar: color-text-link */
@@ -284,6 +287,8 @@
   --border: #3d3d3d;                 /* klar: color-border-default-secondary */
   --input: #5c5c5c;                  /* klar: color-text-default-tertiary */
   --ring: #e2540e;                   /* klar: color-border-brand-primary */
+  --field-focus: #767676;            /* klar: color-border-default-primary */
+  --scrim: #2a292880;                /* klar: color-background-disabled-overlay */
 
   --chart-1: #e2540e;                /* klar: color-background-brand-primary */
   --chart-2: #60a5fa;                /* klar: color-text-link */
@@ -597,4 +602,40 @@ la-drawer:not(:defined) {
   la-drawer:not(:defined) {
     display: none;
   }
+}
+
+/* ── Keyboard focus and scrim: one rule each, from the Klar design system ──────────────────────────
+ * OUTSIDE every layer on purpose: the primitives of the base template and many generated and
+ * agent-written controls bring their own focus utilities (a 3px ring at half opacity, `outline-none`,
+ * or nothing — a link, a list row, a calendar entry had only the browser's default), and utilities
+ * beat `@layer base`. Unlayered CSS beats them all, so every control answers the same way.
+ *
+ * Klar DS (`.klar-button:focus-visible`): the ring is an OUTLINE inside the box, `klar-stroke-focus-ring`
+ * (2px) in `color-border-brand-primary` at full strength — an outline keeps the box's size and survives
+ * forced-colors. The ring utilities' box-shadow is taken back, the control's own shadow stays.
+ * `[tabindex="-1"]` is what a script focuses (a dialog's panel, a menu's row), never a Tab stop. */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  --tw-ring-shadow: 0 0 #0000;
+}
+/* Klar DS (`.klar-input-field:focus`): a field shows no ring — its border darkens to
+ * `color-border-default-primary`. A field in error keeps its red border. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+    textarea, select, [data-slot="select-trigger"]):focus-visible {
+  outline: none;
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"]),
+    textarea, select, [data-slot="select-trigger"]):focus-visible:not([aria-invalid="true"]) {
+  border-color: var(--field-focus);
+}
+/* One scrim under every modal: `color-background-disabled-overlay`, no blur. The base template's
+ * overlays (dialog, alert dialog, sheet, drawer) say black at 50% — theirs is not ours to edit. */
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"],
+[data-slot="sheet-overlay"],
+[data-slot="drawer-overlay"] {
+  background-color: var(--scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

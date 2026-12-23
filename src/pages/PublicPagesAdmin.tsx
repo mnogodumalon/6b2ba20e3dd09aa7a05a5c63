@@ -348,7 +348,7 @@ export default function PublicPagesAdmin() {
       />
 
       <Dialog open={!!confirmPage} onOpenChange={v => !v && setConfirmSlug(null)}>
-        <DialogContent>
+        <DialogContent aria-modal="true">
           <DialogHeader>
             <DialogTitle>{t('ppa_confirm_title')}</DialogTitle>
             <DialogDescription>{confirmPage?.title}</DialogDescription>
@@ -375,7 +375,7 @@ export default function PublicPagesAdmin() {
       </Dialog>
 
       <Dialog open={!!linksSlug} onOpenChange={v => !v && setLinksSlug(null)}>
-        <DialogContent>
+        <DialogContent aria-modal="true">
           <DialogHeader>
             <DialogTitle>{t('ppa_links_title')}</DialogTitle>
             <DialogDescription>{t('ppa_links_intro')}</DialogDescription>
@@ -461,7 +461,7 @@ export default function PublicPagesAdmin() {
       </Dialog>
 
       <Dialog open={!!qr} onOpenChange={v => !v && setQr(null)}>
-        <DialogContent>
+        <DialogContent aria-modal="true">
           <DialogHeader>
             <DialogTitle>{t('ppa_qr_title')}</DialogTitle>
             <DialogDescription>{qr?.label}</DialogDescription>

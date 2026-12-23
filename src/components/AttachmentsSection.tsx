@@ -174,7 +174,7 @@ function AddAttachmentDialog({ open, onClose, onCreated, appId, recordId }: AddD
 
   return (
     <Dialog open={open} onOpenChange={v => !v && !busy && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent aria-modal="true" className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <IconPaperclip className="h-4 w-4" />

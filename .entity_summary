@@ -64,7 +64,7 @@ createRecordUrl from the service. Note the lowercase `l` in the service path.
   ✚ EnrichedFahrraeder adds ONLY kundeName — via enrichFahrraeder(fahrraeder, { kundenMap }), all maps required
   → kunde links to app_id 6b2ba1eeb082da5dfce7c81a
 - Aufträge (auftraege): fahrrad!^[applookup/select], mechaniker^[applookup/select], annahmedatum!^[date/date], abholtermin^[date/date], status!^[lookup/select: angenommen|in_arbeit|fertig|abgeholt], beschreibung[string/textarea]
-  ≡ 6 records at build time
+  ≡ 7 records at build time
   ◈ status → choice (4 options, ChoiceGroup) · fahrrad → record (fahrraeder, EntitySelectStep) · mechaniker → record (mechaniker, EntitySelectStep)
   ⚙ getAuftraege() · getAuftraegeEntry(id) · createAuftraegeEntry(fields) · updateAuftraegeEntry(id, fields) · deleteAuftraegeEntry(id) · queryAuftraege({ filter, orderby, limit, offset, fields }) · countAuftraege(filter?)
   ✚ EnrichedAuftraege adds ONLY fahrradName, mechanikerName — via enrichAuftraege(auftraege, { fahrraederMap, mechanikerMap }), all maps required

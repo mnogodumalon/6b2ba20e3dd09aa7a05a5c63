@@ -842,7 +842,7 @@ export function RecordOverlay({
       : 'w-full';
     return createPortal(
       <div
-        className="fixed inset-0 z-[var(--z-overlay)] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+        className="fixed inset-0 z-[var(--z-overlay)] bg-scrim flex items-center justify-center p-4 animate-in fade-in duration-150"
         onClick={closeOnBackdropClick ? requestClose : undefined}
       >
         <div
@@ -877,7 +877,7 @@ export function RecordOverlay({
   return createPortal(
     <>
       <div
-        className="fixed inset-0 z-[var(--z-overlay)] bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+        className="fixed inset-0 z-[var(--z-overlay)] bg-scrim animate-in fade-in duration-150"
         onClick={closeOnBackdropClick ? requestClose : undefined}
       />
       <aside
