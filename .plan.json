@@ -66,10 +66,10 @@
           "op": "create",
           "when": "optional",
           "fields": {
-            "kunde_vorname": "user",
-            "kunde_nachname": "user",
+            "email": "user",
             "telefon": "user",
-            "email": "user"
+            "kunde_vorname": "user",
+            "kunde_nachname": "user"
           },
           "multiple": false,
           "needs": {},
@@ -94,12 +94,12 @@
           "op": "create",
           "when": "always",
           "fields": {
+            "status": "fixed:angenommen",
             "fahrrad": "picked",
             "mechaniker": "picked",
-            "annahmedatum": "derived:today",
             "abholtermin": "user",
-            "beschreibung": "user",
-            "status": "fixed:angenommen"
+            "annahmedatum": "derived:today",
+            "beschreibung": "user"
           },
           "multiple": false,
           "needs": {},
@@ -107,7 +107,7 @@
         }
       ],
       "required": [],
-      "brief": "# Flow `auftrag-annehmen` — Auftrag annehmen\nFahrrad abgeben: Kunde und Fahrrad wählen oder neu anlegen, dann den Auftrag mit Mechaniker, Abholtermin und Beschreibung erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAuftragAnnehmenFlow } from '@/lib/journey/flows/AuftragAnnehmen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: kunde, fahrrad, mechaniker), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kunden wählen oder neu anlegen\n2. Fahrrad des Kunden wählen oder neu erfassen\n3. Mechaniker, Abholtermin und Beschreibung des Auftrags eingeben\n4. Auftrag wird mit Annahmedatum heute und Status angenommen angelegt\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `kunden` (only when the flow needs it):\n    - `kunde_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `kunde_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n- creates `fahrraeder` (only when the flow needs it):\n    - `kunde`: from the record the user picks in this flow\n    - `marke`: the user enters it (bind it through the layer: form.field/…)\n    - `modell`: the user enters it (bind it through the layer: form.field/…)\n    - `rahmennummer`: the user enters it (bind it through the layer: form.field/…)\n- creates `auftraege`:\n    - `fahrrad`: from the record the user picks in this flow\n    - `mechaniker`: from the record the user picks in this flow\n    - `annahmedatum`: derived: today() — set it in the plan step, never ask\n    - `abholtermin`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `angenommen` — set it in the plan step's values, never ask\n\n## Reads\n- `fahrraeder` columns marke, modell, rahmennummer\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `fahrrad` picks `fahrraeder`, but it belongs to kunden, which this flow picks too: pass `where: { fahrrad: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `auftraege.fahrrad`, `auftraege.abholtermin`, `auftraege.status`\n- next flows to offer: `ersatzteile-erfassen`, `auftrag-weiterschalten`\n\n## Never write these — another flow or a tool owns them\n- `ersatzteile.auftrag` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.bezeichnung` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.menge` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.einzelpreis` (owner: intent `ersatzteile-erfassen`)\n"
+      "brief": "# Flow `auftrag-annehmen` — Auftrag annehmen\nFahrrad abgeben: Kunde und Fahrrad wählen oder neu anlegen, dann den Auftrag mit Mechaniker, Abholtermin und Beschreibung erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAuftragAnnehmenFlow } from '@/lib/journey/flows/AuftragAnnehmen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: kunde, fahrrad, mechaniker), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kunden wählen oder neu anlegen\n2. Fahrrad des Kunden wählen oder neu erfassen\n3. Mechaniker, Abholtermin und Beschreibung des Auftrags eingeben\n4. Auftrag wird mit Annahmedatum heute und Status angenommen angelegt\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `kunden` (only when the flow needs it):\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `kunde_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `kunde_nachname`: the user enters it (bind it through the layer: form.field/…)\n- creates `fahrraeder` (only when the flow needs it):\n    - `kunde`: from the record the user picks in this flow\n    - `marke`: the user enters it (bind it through the layer: form.field/…)\n    - `modell`: the user enters it (bind it through the layer: form.field/…)\n    - `rahmennummer`: the user enters it (bind it through the layer: form.field/…)\n- creates `auftraege`:\n    - `status`: fixed value `angenommen` — set it in the plan step's values, never ask\n    - `fahrrad`: from the record the user picks in this flow\n    - `mechaniker`: from the record the user picks in this flow\n    - `abholtermin`: the user enters it (bind it through the layer: form.field/…)\n    - `annahmedatum`: derived: today() — set it in the plan step, never ask\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `fahrraeder` columns marke, modell, rahmennummer\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `fahrrad` picks `fahrraeder`, but it belongs to kunden, which this flow picks too: pass `where: { fahrrad: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `auftraege.fahrrad`, `auftraege.abholtermin`, `auftraege.status`\n- next flows to offer: `ersatzteile-erfassen`, `auftrag-weiterschalten`\n\n## Never write these — another flow or a tool owns them\n- `ersatzteile.menge` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.auftrag` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.bezeichnung` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.einzelpreis` (owner: intent `ersatzteile-erfassen`)\n"
     },
     {
       "slug": "ersatzteile-erfassen",
@@ -123,9 +123,9 @@
           "op": "create",
           "when": "always",
           "fields": {
+            "menge": "user",
             "auftrag": "picked",
             "bezeichnung": "user",
-            "menge": "user",
             "einzelpreis": "user"
           },
           "multiple": true,
@@ -134,7 +134,7 @@
         }
       ],
       "required": [],
-      "brief": "# Flow `ersatzteile-erfassen` — Ersatzteile erfassen\nZu einem laufenden Auftrag mehrere verbaute Ersatzteile mit Menge und Einzelpreis erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useErsatzteileErfassenFlow } from '@/lib/journey/flows/ErsatzteileErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auftrag), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenen Auftrag wählen\n2. Mehrere Ersatzteile mit Bezeichnung, Menge und Einzelpreis erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `ersatzteile` — SEVERAL per run: `flow.lists.ersatzteile` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.ersatzteile}>` on their own step; the plan creates one record per entry:\n    - `auftrag`: from the record the user picks in this flow\n    - `bezeichnung`: the user enters it (bind it through the layer: form.field/…)\n    - `menge`: the user enters it (bind it through the layer: form.field/…)\n    - `einzelpreis`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `auftraege` columns fahrrad, mechaniker, status, abholtermin\n\n## Success page\n- shows: `ersatzteile.auftrag`, `ersatzteile.bezeichnung`, `ersatzteile.menge`\n- next flows to offer: `auftrag-weiterschalten`\n\n## Never write these — another flow or a tool owns them\n- `kunden.kunde_vorname` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_nachname` (owner: intent `auftrag-annehmen`)\n- `kunden.telefon` (owner: intent `auftrag-annehmen`)\n- `kunden.email` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.kunde` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.marke` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.modell` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.rahmennummer` (owner: intent `auftrag-annehmen`)\n- `auftraege.fahrrad` (owner: intent `auftrag-annehmen`)\n- `auftraege.mechaniker` (owner: intent `auftrag-annehmen`)\n- `auftraege.annahmedatum` (owner: intent `auftrag-annehmen`)\n- `auftraege.abholtermin` (owner: intent `auftrag-annehmen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-annehmen`)\n- `auftraege.status` (owner: intent `auftrag-annehmen`)\n"
+      "brief": "# Flow `ersatzteile-erfassen` — Ersatzteile erfassen\nZu einem laufenden Auftrag mehrere verbaute Ersatzteile mit Menge und Einzelpreis erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useErsatzteileErfassenFlow } from '@/lib/journey/flows/ErsatzteileErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auftrag), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenen Auftrag wählen\n2. Mehrere Ersatzteile mit Bezeichnung, Menge und Einzelpreis erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `ersatzteile` — SEVERAL per run: `flow.lists.ersatzteile` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.ersatzteile}>` on their own step; the plan creates one record per entry:\n    - `menge`: the user enters it (bind it through the layer: form.field/…)\n    - `auftrag`: from the record the user picks in this flow\n    - `bezeichnung`: the user enters it (bind it through the layer: form.field/…)\n    - `einzelpreis`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `auftraege` columns fahrrad, mechaniker, status, abholtermin\n\n## Success page\n- shows: `ersatzteile.auftrag`, `ersatzteile.bezeichnung`, `ersatzteile.menge`\n- next flows to offer: `auftrag-weiterschalten`\n\n## Never write these — another flow or a tool owns them\n- `kunden.email` (owner: intent `auftrag-annehmen`)\n- `kunden.telefon` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_vorname` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_nachname` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.kunde` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.marke` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.modell` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.rahmennummer` (owner: intent `auftrag-annehmen`)\n- `auftraege.status` (owner: intent `auftrag-annehmen`)\n- `auftraege.fahrrad` (owner: intent `auftrag-annehmen`)\n- `auftraege.mechaniker` (owner: intent `auftrag-annehmen`)\n- `auftraege.abholtermin` (owner: intent `auftrag-annehmen`)\n- `auftraege.annahmedatum` (owner: intent `auftrag-annehmen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-annehmen`)\n"
     },
     {
       "slug": "auftrag-weiterschalten",
@@ -150,8 +150,8 @@
           "op": "update",
           "when": "always",
           "fields": {
-            "mechaniker": "picked",
-            "status": "user"
+            "status": "user",
+            "mechaniker": "picked"
           },
           "multiple": false,
           "needs": {},
@@ -159,7 +159,7 @@
         }
       ],
       "required": [],
-      "brief": "# Flow `auftrag-weiterschalten` — Auftrag weiterschalten\nDen Status eines Auftrags auf in Arbeit, fertig oder abgeholt setzen, dabei bei Bedarf Mechaniker zuweisen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAuftragWeiterschaltenFlow } from '@/lib/journey/flows/AuftragWeiterschalten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mechaniker), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `auftraege`: `{...flow.picks.auftraege.select} {...flow.pick('auftraege')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenen Auftrag wählen\n2. Mechaniker zuweisen oder ändern\n3. Neuen Status wählen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `auftraege`:\n    - `mechaniker`: from the record the user picks in this flow\n    - `status`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `auftraege` columns fahrrad, mechaniker, status, abholtermin\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „In Arbeit setzen“ sets status=in_arbeit; „Als fertig melden“ sets status=fertig; „Als abgeholt buchen“ sets status=abgeholt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Status zurücksetzen auf Angenommen“ sets status=angenommen\n- shows: `auftraege.status`, `auftraege.mechaniker`\n- next flows to offer: `ersatzteile-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `kunden.kunde_vorname` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_nachname` (owner: intent `auftrag-annehmen`)\n- `kunden.telefon` (owner: intent `auftrag-annehmen`)\n- `kunden.email` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.kunde` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.marke` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.modell` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.rahmennummer` (owner: intent `auftrag-annehmen`)\n- `auftraege.fahrrad` (owner: intent `auftrag-annehmen`)\n- `auftraege.annahmedatum` (owner: intent `auftrag-annehmen`)\n- `auftraege.abholtermin` (owner: intent `auftrag-annehmen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-annehmen`)\n- `ersatzteile.auftrag` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.bezeichnung` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.menge` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.einzelpreis` (owner: intent `ersatzteile-erfassen`)\n"
+      "brief": "# Flow `auftrag-weiterschalten` — Auftrag weiterschalten\nDen Status eines Auftrags auf in Arbeit, fertig oder abgeholt setzen, dabei bei Bedarf Mechaniker zuweisen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAuftragWeiterschaltenFlow } from '@/lib/journey/flows/AuftragWeiterschalten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mechaniker), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `auftraege`: `{...flow.picks.auftraege.select} {...flow.pick('auftraege')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenen Auftrag wählen\n2. Mechaniker zuweisen oder ändern\n3. Neuen Status wählen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `auftraege`:\n    - `status`: the user enters it (bind it through the layer: form.field/…)\n    - `mechaniker`: from the record the user picks in this flow\n\n## Reads\n- `auftraege` columns fahrrad, mechaniker, status, abholtermin\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „In Arbeit setzen“ sets status=in_arbeit; „Als fertig melden“ sets status=fertig; „Als abgeholt buchen“ sets status=abgeholt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Status zurücksetzen auf Angenommen“ sets status=angenommen\n- shows: `auftraege.status`, `auftraege.mechaniker`\n- next flows to offer: `ersatzteile-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `kunden.email` (owner: intent `auftrag-annehmen`)\n- `kunden.telefon` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_vorname` (owner: intent `auftrag-annehmen`)\n- `kunden.kunde_nachname` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.kunde` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.marke` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.modell` (owner: intent `auftrag-annehmen`)\n- `fahrraeder.rahmennummer` (owner: intent `auftrag-annehmen`)\n- `auftraege.fahrrad` (owner: intent `auftrag-annehmen`)\n- `auftraege.abholtermin` (owner: intent `auftrag-annehmen`)\n- `auftraege.annahmedatum` (owner: intent `auftrag-annehmen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-annehmen`)\n- `ersatzteile.menge` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.auftrag` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.bezeichnung` (owner: intent `ersatzteile-erfassen`)\n- `ersatzteile.einzelpreis` (owner: intent `ersatzteile-erfassen`)\n"
     }
   ],
   "public_pages": [],
@@ -189,10 +189,10 @@
   ],
   "ownership": {
     "kunden": {
-      "kunde_vorname": "intent:auftrag-annehmen",
-      "kunde_nachname": "intent:auftrag-annehmen",
+      "email": "intent:auftrag-annehmen",
       "telefon": "intent:auftrag-annehmen",
-      "email": "intent:auftrag-annehmen"
+      "kunde_vorname": "intent:auftrag-annehmen",
+      "kunde_nachname": "intent:auftrag-annehmen"
     },
     "fahrraeder": {
       "kunde": "intent:auftrag-annehmen",
@@ -201,17 +201,17 @@
       "rahmennummer": "intent:auftrag-annehmen"
     },
     "auftraege": {
+      "status": "intent:auftrag-weiterschalten",
       "fahrrad": "intent:auftrag-annehmen",
       "mechaniker": "intent:auftrag-weiterschalten",
-      "annahmedatum": "intent:auftrag-annehmen",
       "abholtermin": "intent:auftrag-annehmen",
-      "beschreibung": "intent:auftrag-annehmen",
-      "status": "intent:auftrag-weiterschalten"
+      "annahmedatum": "intent:auftrag-annehmen",
+      "beschreibung": "intent:auftrag-annehmen"
     },
     "ersatzteile": {
+      "menge": "intent:ersatzteile-erfassen",
       "auftrag": "intent:ersatzteile-erfassen",
       "bezeichnung": "intent:ersatzteile-erfassen",
-      "menge": "intent:ersatzteile-erfassen",
       "einzelpreis": "intent:ersatzteile-erfassen"
     }
   },
@@ -228,6 +228,8 @@
     ],
     "views": [],
     "writes": [],
-    "wishes": []
+    "wishes": [
+      "Reparatur-Anfrage für Kunden ohne Anmeldung: Name, Telefon, E-Mail, Marke und Modell des Fahrrads und eine Beschreibung des Problems."
+    ]
   }
 }

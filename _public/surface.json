@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "reparaturanfrage",
+      "component": "Reparaturanfrage",
+      "title": "Reparaturanfrage",
+      "endpoints": [
+        {
+          "entity": "auftraege",
+          "op": "create",
+          "fields": [
+            "fahrrad",
+            "beschreibung"
+          ]
+        },
+        {
+          "entity": "fahrraeder",
+          "op": "create",
+          "fields": [
+            "marke",
+            "modell",
+            "kunde"
+          ]
+        },
+        {
+          "entity": "kunden",
+          "op": "create",
+          "fields": [
+            "kunde_vorname",
+            "kunde_nachname",
+            "telefon",
+            "email"
+          ]
+        }
+      ]
+    }
+  ]
+}
