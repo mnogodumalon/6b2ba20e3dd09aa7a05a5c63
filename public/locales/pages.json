@@ -1,0 +1,31 @@
+{
+  "pages": {
+    "en": {
+      "Abholbereit: {0}.": "Ready for pickup: {0}.",
+      "Abholung {0}": "Pickup {0}",
+      "Alle Fahrräder sind abgeholt — die Werkstatt ist leer.": "All bicycles have been picked up — the workshop is empty.",
+      "Als abgeholt buchen": "Mark as picked up",
+      "Anzeigen": "View",
+      "Auftrag annehmen": "Accept order",
+      "Aufträge je Mechaniker": "Orders per mechanic",
+      "Diese Woche fällig": "Due this week",
+      "Ersatzteile erfassen": "Record spare parts",
+      "Fahrrad": "Bicycle",
+      "Fertig melden": "Mark as done",
+      "Heute fällig": "Due today",
+      "Heute fällig: {0}.": "Due today: {0}.",
+      "In Arbeit nehmen": "Start work",
+      "In der Werkstatt: {0}.": "In the workshop: {0}.",
+      "Keine Abholtermine in den nächsten 7 Tagen.": "No pickup dates in the next 7 days.",
+      "Mechaniker": "Mechanic",
+      "Noch keine Aufträge — nimm den ersten Auftrag an.": "No orders yet — accept the first order.",
+      "Ohne Mechaniker": "No mechanic",
+      "Status bitte im Ablauf „Auftrag weiterschalten“ ändern.": "Please change the status in the \"Advance order\" flow.",
+      "Status wird geändert": "Status is being changed",
+      "ohne Mechaniker": "no mechanic",
+      "{0} mit überfälligem Abholtermin — zuerst fällig war {1}.": "{0} with overdue pickup date — earliest due was {1}.",
+      "{0} wartet schon auf Abholung oder Bearbeitung.": "{0} already waiting for pickup or processing."
+    }
+  },
+  "v": 1
+}

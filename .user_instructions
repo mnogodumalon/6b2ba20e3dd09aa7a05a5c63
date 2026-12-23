@@ -1,0 +1,1 @@
+Werkstatt-Aufträge für einen Fahrradladen: Kunden (Name, Telefon, E-Mail), Fahrräder (Marke, Modell, Rahmennummer, gehört zu einem Kunden), Mechaniker (Name, Kürzel), Aufträge (Fahrrad, Mechaniker, Annahmedatum, Abholtermin, Status: angenommen, in Arbeit, fertig, abgeholt, Beschreibung) und Ersatzteile je Auftrag (Auftrag, Bezeichnung, Menge, Einzelpreis).
