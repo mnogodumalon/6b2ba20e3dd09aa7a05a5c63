@@ -298,7 +298,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="kunde_nachname">{labelFor('kunde_nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kunde_nachname"
-          placeholder="z. B. Müller"
+          placeholder=""
           value={fields.kunde_nachname ?? ''}
           onChange={e => setFields(f => ({ ...f, kunde_nachname: e.target.value }))}
           required
@@ -328,7 +328,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
           id="email"
           type="email"
           inputMode="email"
-          placeholder="z. B. mueller@beispiel.de"
+          placeholder=""
           value={fields.email ?? ''}
           onChange={e => setFields(f => ({ ...f, email: e.target.value }))}
         />
@@ -339,7 +339,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="kunde_vorname">{labelFor('kunde_vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kunde_vorname"
-          placeholder="z. B. Anna"
+          placeholder=""
           value={fields.kunde_vorname ?? ''}
           onChange={e => setFields(f => ({ ...f, kunde_vorname: e.target.value }))}
           required

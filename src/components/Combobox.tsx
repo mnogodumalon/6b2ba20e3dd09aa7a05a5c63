@@ -98,7 +98,13 @@ export function Combobox({
   }, [open]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+    if (!open) return;
+    // The list hangs below the field INSIDE whatever scrolls (a dialog's body): near the bottom of a short
+    // dialog it opened cut off, with nothing saying there was more. Bring it into view once it is there.
+    setTimeout(() => {
+      inputRef.current?.focus();
+      popRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }, 30);
   }, [open]);
 
   function handleKey(e: React.KeyboardEvent) {
@@ -327,7 +333,13 @@ export function MultiCombobox({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, [open]);
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+    if (!open) return;
+    // The list hangs below the field INSIDE whatever scrolls (a dialog's body): near the bottom of a short
+    // dialog it opened cut off, with nothing saying there was more. Bring it into view once it is there.
+    setTimeout(() => {
+      inputRef.current?.focus();
+      popRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }, 30);
   }, [open]);
 
   function toggle(itemId: string) {

@@ -1701,6 +1701,27 @@ function showsRecord(region) {
 }
 
 let askedKeys = new Set();   // control names the walk met on this page (the Soll check reads it)
+// The walk „only pick“ (23.12.2026): a flow that may CREATE a record of a list it also lets the person pick
+// from („choose a customer or enter a new one“). The first walk picks AND fills the new one, so the branch
+// most people take — pick, enter nothing new — was never walked, and a review that still demanded the new
+// record's fields locked the confirm unseen (live on a fresh build). In this walk the controls of those
+// forms are met and left empty; `quietWalk` keeps its findings out of the page's own until the run judges them.
+let leaveEmpty = new Set();
+let quietWalk = false;
+function leftEmpty(el) {
+  if (leaveEmpty.size === 0 || !el || !el.getAttribute) return false;
+  const names = [el.id, el.getAttribute('name'), el.getAttribute('aria-labelledby'), el.getAttribute('data-key')].filter(Boolean).map(String);
+  return names.some(n => [...leaveEmpty].some(e => n.startsWith(`${e}-`)));
+}
+/** The lists a flow creates a record of only „when the person fills it“ (the plan's optional create). */
+function optionalCreates(page) {
+  if (!planData || !page.internal) return [];
+  const flow = (planData.flows || []).find(f => f && f.slug === page.slug);
+  const writes = ((flow && flow.writes) || []).filter(w => w && w.entity);
+  const optional = writes.filter(w => w.when === 'optional' && (w.op || 'create') === 'create').map(w => w.entity);
+  // a list the flow ALSO writes in any case shares the form ids: its controls cannot be told apart, so it is not walked
+  return [...new Set(optional)].filter(e => !writes.some(w => w.entity === e && w.when !== 'optional'));
+}
 function noteAsked(el) {
   const name = el && (el.getAttribute('name') || el.getAttribute('data-key') || el.id);
   if (name) askedKeys.add(String(name).replace(/^[^-]*-/, '').toLowerCase()), askedKeys.add(String(name).toLowerCase());
@@ -1735,6 +1756,7 @@ function fillStep(region, doc) {
   for (const group of region.querySelectorAll('[role="radiogroup"], [role="group"]')) {
     const options = Array.from(group.querySelectorAll('[role="radio"], [role="checkbox"]')).filter(visible);
     noteAsked(group);
+    if (leftEmpty(group) || options.some(leftEmpty)) continue;
     if (options.length === 0) continue;
     if (options.some(o => o.getAttribute('aria-checked') === 'true')) continue;
     click(options[0]); actions.push(`pick ${text(options[0]).slice(0, 30) || 'option'}`);
@@ -1748,6 +1770,7 @@ function fillStep(region, doc) {
   for (const el of region.querySelectorAll('[role="checkbox"], [role="switch"]')) {
     if (!visible(el) || el.closest('[role="radiogroup"], [role="group"]')) continue;
     noteAsked(el);
+    if (leftEmpty(el)) continue;
     const lbl = el.id && region.querySelector(`label[for="${el.id}"]`);
     if (lbl) actions.push(`bool ${text(lbl).slice(0, 30)}`);
     const checked = el.getAttribute('aria-checked') === 'true' || el.checked === true;
@@ -1776,7 +1799,7 @@ function fillStep(region, doc) {
   }
   // Combobox pickers: open, take the first option.
   for (const box of region.querySelectorAll('input[role="combobox"]')) {
-    if (!visible(box) || box.value) continue;
+    if (!visible(box) || box.value || leftEmpty(box)) continue;
     box.focus(); click(box);
     setNativeValue(box, 'a');
     actions.push('combobox open');
@@ -1800,7 +1823,7 @@ function fillStep(region, doc) {
   for (const el of region.querySelectorAll('input:not([type="hidden"]), textarea, select')) {
     if (!visible(el)) continue;
     noteAsked(el);
-    if (el.disabled || el.readOnly) continue;
+    if (el.disabled || el.readOnly || leftEmpty(el)) continue;
     if (el.getAttribute('role') === 'combobox') continue;
     const type = (el.getAttribute('type') || (el.tagName === 'TEXTAREA' ? 'textarea' : el.tagName === 'SELECT' ? 'select' : 'text')).toLowerCase();
     if (type === 'checkbox' || type === 'radio' || type === 'file' || type === 'submit' || type === 'button') continue;
@@ -2293,7 +2316,7 @@ async function smokePage(page) {
   const file = page.file;
   const pageReport = { slug: page.slug, file, internal: Boolean(page.internal), steps: [], result: 'unknown', errors: [], warnings: [], requests: [] };
   askedKeys = new Set();
-  const fail = (msg) => { pageReport.errors.push(msg); errors.push(`${file}: render-smoke '${page.slug}': ${msg}`); };
+  const fail = (msg) => { pageReport.errors.push(msg); if (!quietWalk) errors.push(`${file}: render-smoke '${page.slug}': ${msg}`); };
   // K1: a DISPLAY LIST block (`[data-display="<entity>"]`) shows what its door served, in the block's order —
   // a block that read records and shows none reads as „nothing here“ (false when it failed)
   let displayFailed = false;
@@ -3179,6 +3202,26 @@ for (const page of pages) {
       const msg = `sent for ${r.opened_with} but a created record names ${entityOfId(foreign)} ${foreign}, which belongs to another ${linkEntity} — take only the linked record's own children`;
       r.errors.push(msg);
       errors.push(`${page.file}: render-smoke '${page.slug}': ${msg}`);
+    }
+  }
+  // the walk „only pick“: the same flow with nothing new entered — its review must not ask for the new record
+  const optional = r.errors.length === 0 && r.result === 'success' ? optionalCreates(page) : [];
+  if (optional.length > 0) {
+    leaveEmpty = new Set(optional); quietWalk = true;
+    let second = null;
+    try { second = await smokePage(page); } catch (e) { second = { result: 'threw', errors: [String(e && e.message || e)] }; }
+    leaveEmpty = new Set(); quietWalk = false;
+    r.pick_only = { left_empty: optional, result: second.result, errors: second.errors || [] };
+    if (second.result === 'summary-blocked' || second.result === 'blocked') {
+      const what = String((second.errors || [])[0] || '').replace(/^summary blocks the confirm — required fields no step asked for: /, '').slice(0, 260);
+      const where = second.result === 'summary-blocked' ? 'the summary still blocks the confirm' : 'a step does not let the person on';
+      const msg = `with nothing new entered for ${optional.join(', ')} ${where} — ${what}. `
+        + 'A record the flow creates only „when the person fills it“ asks for nothing while its form is empty (useStepForm `optional: true`; a flow hook sets it)';
+      r.errors.push(msg);
+      errors.push(`${page.file}: render-smoke '${page.slug}': ${msg}`);
+      r.result = 'pick-only-blocked';
+    } else if (second.result !== 'success') {
+      console.log(`render-smoke: ${page.slug} — the walk „only pick“ ended ${second.result} (not judged: ${String((second.errors || [])[0] || '').slice(0, 160)})`);
     }
   }
   r.seconds = Number(secs(tPage));

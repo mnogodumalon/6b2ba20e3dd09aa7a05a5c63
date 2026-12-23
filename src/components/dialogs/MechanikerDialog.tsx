@@ -298,7 +298,7 @@ export function MechanikerDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="mechaniker_vorname">{labelFor('mechaniker_vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="mechaniker_vorname"
-          placeholder="z. B. Thomas"
+          placeholder=""
           value={fields.mechaniker_vorname ?? ''}
           onChange={e => setFields(f => ({ ...f, mechaniker_vorname: e.target.value }))}
           required
@@ -313,7 +313,7 @@ export function MechanikerDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="mechaniker_nachname">{labelFor('mechaniker_nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="mechaniker_nachname"
-          placeholder="z. B. Becker"
+          placeholder=""
           value={fields.mechaniker_nachname ?? ''}
           onChange={e => setFields(f => ({ ...f, mechaniker_nachname: e.target.value }))}
           required
@@ -328,7 +328,7 @@ export function MechanikerDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="kuerzel">{labelFor('kuerzel')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kuerzel"
-          placeholder="z. B. TBE"
+          placeholder=""
           value={fields.kuerzel ?? ''}
           onChange={e => setFields(f => ({ ...f, kuerzel: e.target.value }))}
           required

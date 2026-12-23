@@ -14,7 +14,7 @@
  *  ✓ useState<ErsatzteileDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Ersatzteile, Auftraege, CreateErsatzteile } from '@/types/app';
+import type { Ersatzteile, Auftraege, Fahrraeder, Mechaniker, CreateErsatzteile } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -107,6 +107,28 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
     setCreateAuftraegeInitial(q);
     setCreateAuftraegeOpen(true);
   }
+  // The nested create dialog picks from Fahrraeder, a list THIS dialog has no field for — nobody hands it
+  // in. Read once, when that dialog first opens; a failed read leaves it empty, as it was before.
+  const [nestedFahrraederList, setNestedFahrraederList] = useState<Fahrraeder[] | null>(null);
+  useEffect(() => {
+    if (!(createAuftraegeOpen) || nestedFahrraederList !== null) return;
+    let alive = true;
+    LivingAppsService.getFahrraeder()
+      .then(list => { if (alive) setNestedFahrraederList(list); })
+      .catch(() => { if (alive) setNestedFahrraederList([]); });
+    return () => { alive = false; };
+  }, [createAuftraegeOpen, nestedFahrraederList]);
+  // The nested create dialog picks from Mechaniker, a list THIS dialog has no field for — nobody hands it
+  // in. Read once, when that dialog first opens; a failed read leaves it empty, as it was before.
+  const [nestedMechanikerList, setNestedMechanikerList] = useState<Mechaniker[] | null>(null);
+  useEffect(() => {
+    if (!(createAuftraegeOpen) || nestedMechanikerList !== null) return;
+    let alive = true;
+    LivingAppsService.getMechaniker()
+      .then(list => { if (alive) setNestedMechanikerList(list); })
+      .catch(() => { if (alive) setNestedMechanikerList([]); });
+    return () => { alive = false; };
+  }, [createAuftraegeOpen, nestedMechanikerList]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
   const PLAN_CREATE_PRESETS: Partial<CreateErsatzteile> = {};
@@ -344,7 +366,7 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="auftrag">{labelFor('auftrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="auftrag"
-          placeholder="Welcher Auftrag?"
+          placeholder=""
           items={auftraegeListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('auftraege', r.fields as Record<string, unknown>) || r.record_id,
@@ -364,7 +386,7 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="bezeichnung">{labelFor('bezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="bezeichnung"
-          placeholder="z. B. Fahrradkette"
+          placeholder=""
           value={fields.bezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, bezeichnung: e.target.value }))}
           required
@@ -383,7 +405,7 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'menge')}
-          placeholder="z. B. 2"
+          placeholder=""
           value={fields.menge !== undefined ? fields.menge : (computedValues['menge'] ?? '')}
           onChange={e => setFields(f => ({ ...f, menge: clampNumberValue(formEnhancements, 'menge', e.target.value) }))}
         />
@@ -401,7 +423,7 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'einzelpreis')}
-          placeholder="z. B. 12,90"
+          placeholder=""
           value={fields.einzelpreis !== undefined ? fields.einzelpreis : (computedValues['einzelpreis'] ?? '')}
           onChange={e => setFields(f => ({ ...f, einzelpreis: clampNumberValue(formEnhancements, 'einzelpreis', e.target.value) }))}
         />
@@ -836,8 +858,8 @@ export function ErsatzteileDialog({ open, onClose, onSubmit, defaultValues, reco
         defaultValues={createAuftraegeInitial
           ? ({ beschreibung: createAuftraegeInitial } as any)
           : undefined}
-        fahrraederList={[]}
-        mechanikerList={[]}
+        fahrraederList={nestedFahrraederList ?? []}
+        mechanikerList={nestedMechanikerList ?? []}
       />
     )}
     </>

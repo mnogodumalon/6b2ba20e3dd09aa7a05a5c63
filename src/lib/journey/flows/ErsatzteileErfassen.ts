@@ -1,7 +1,7 @@
 /**
  * useErsatzteileErfassenFlow — the plumbing of the flow « Ersatzteile erfassen », generated from the plan.
  *
- * Writes `ersatzteile` SEVERAL times — one record per entry of `flow.lists.ersatzteile`; the form is the editor of one entry: asks `auftrag`, `bezeichnung`, `menge`, `einzelpreis`.
+ * Writes `ersatzteile` SEVERAL times — one record per entry of `flow.lists.ersatzteile`; the form is the editor of one entry: asks `menge`, `auftrag`, `bezeichnung`, `einzelpreis`.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -23,12 +23,12 @@
  *   filled editor as one more entry and needs at least one entry.
  *
  *   const flow = useErsatzteileErfassenFlow({
- *     steps: { auftrag: 1, bezeichnung: 2, menge: 2, einzelpreis: 2 },
+ *     steps: { auftrag: 1, menge: 2, bezeichnung: 2, einzelpreis: 2 },
  *     items: { auftrag: r => ({ id: r.id, title: fieldText(r, 'beschreibung') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.auftrag.select} {...flow.pick('auftrag')} />
- *     <ListEntries list={flow.lists.ersatzteile}><Bound form={flow.forms.ersatzteile} name="bezeichnung" /><Bound form={flow.forms.ersatzteile} name="menge" /><Bound form={flow.forms.ersatzteile} name="einzelpreis" /></ListEntries>
+ *     <ListEntries list={flow.lists.ersatzteile}><Bound form={flow.forms.ersatzteile} name="menge" /><Bound form={flow.forms.ersatzteile} name="bezeichnung" /><Bound form={flow.forms.ersatzteile} name="einzelpreis" /></ListEntries>
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
@@ -116,10 +116,10 @@ function hasValues(form: StepForm): boolean {
 export function useErsatzteileErfassenFlow(options: ErsatzteileErfassenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const ersatzteile = useStepForm('ersatzteile', {
-    fields: ["auftrag", "bezeichnung", "menge", "einzelpreis"],
-    steps: only(steps, ["auftrag", "bezeichnung", "menge", "einzelpreis"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "bezeichnung", "menge", "einzelpreis"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "bezeichnung", "menge", "einzelpreis"]),
+    fields: ["menge", "auftrag", "bezeichnung", "einzelpreis"],
+    steps: only(steps, ["menge", "auftrag", "bezeichnung", "einzelpreis"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["menge", "auftrag", "bezeichnung", "einzelpreis"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["menge", "auftrag", "bezeichnung", "einzelpreis"]),
   });
   const [ersatzteileEntries, setErsatzteileEntries] = useState<ListEntry[]>(() => readJourneyExtra<ListEntry[]>('ersatzteile-erfassen', 'list:ersatzteile') ?? []);
   useEffect(() => { writeJourneyExtra('ersatzteile-erfassen', 'list:ersatzteile', ersatzteileEntries.length ? ersatzteileEntries : null); }, [ersatzteileEntries]);
@@ -267,7 +267,7 @@ export function useErsatzteileErfassenFlow(options: ErsatzteileErfassenFlowOptio
   /** Validate every field the wizard asks in step `n` — for StepNav.onNext. */
   const validateStep = (n: number): boolean =>
     formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)))    // the list's step: a filled editor is taken as one more entry; at least one entry is needed
-    && (steps['auftrag'] !== n || (hasValues(ersatzteile) ? lists.ersatzteile.add() : ersatzteileEntries.length > 0 || ersatzteile.validate()));
+    && (steps['menge'] !== n || (hasValues(ersatzteile) ? lists.ersatzteile.add() : ersatzteileEntries.length > 0 || ersatzteile.validate()));
   const reset = () => { submit.reset(); formList.forEach(f => f.reset()); ersatzteile.reset(); setErsatzteileEntries([]); };
 
   return {

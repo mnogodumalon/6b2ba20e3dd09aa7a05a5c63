@@ -43,9 +43,9 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
-  { path: '/intents/auftrag-annehmen', label: { de: 'Auftrag annehmen', en: 'Accept repair order' }, icon: IconClipboardPlus, description: 'Fahrrad abgeben: Kunde und Fahrrad wählen oder neu anlegen, dann den Auftrag mit Mechaniker, Abholtermin und Beschreibung erfassen.' },
-  { path: '/intents/ersatzteile-erfassen', label: { de: 'Ersatzteile erfassen', en: 'Record spare parts' }, icon: IconTool, description: 'Zu einem laufenden Auftrag mehrere verbaute Ersatzteile mit Menge und Einzelpreis erfassen.' },
-  { path: '/intents/auftrag-weiterschalten', label: { de: 'Auftrag weiterschalten', en: 'Advance order status' }, icon: IconArrowBigRightLines, description: 'Den Status eines Auftrags auf in Arbeit, fertig oder abgeholt setzen, dabei bei Bedarf Mechaniker zuweisen.' },
+  { path: '/intents/auftrag-annehmen', label: { de: 'Auftrag annehmen', en: 'Accept repair order' }, icon: IconClipboardPlus, description: { de: 'Fahrrad abgeben: Kunde und Fahrrad wählen oder neu anlegen, dann den Auftrag mit Mechaniker, Abholtermin und Beschreibung erfassen.', en: 'Drop off bicycle: select or create customer and bicycle, then record the job with mechanic, pickup date, and description.' } },
+  { path: '/intents/ersatzteile-erfassen', label: { de: 'Ersatzteile erfassen', en: 'Record spare parts' }, icon: IconTool, description: { de: 'Zu einem laufenden Auftrag mehrere verbaute Ersatzteile mit Menge und Einzelpreis erfassen.', en: 'Record several installed spare parts with quantity and unit price for a job in progress.' } },
+  { path: '/intents/auftrag-weiterschalten', label: { de: 'Auftrag weiterschalten', en: 'Advance order status' }, icon: IconArrowBigRightLines, description: { de: 'Den Status eines Auftrags auf in Arbeit, fertig oder abgeholt setzen, dabei bei Bedarf Mechaniker zuweisen.', en: 'Set a job\'s status to in progress, ready, or picked up, assigning a mechanic if needed.' } },
   // </custom:intents>
 ];
 
@@ -65,5 +65,5 @@ export const INTENTS_PENDING = false;
  * pulsing "werden erstellt …" in every deployed Phase-1 bundle forever — no
  * code path redeploys Phase 1 without the flag (live 03.09.2026).
  */
-export const INTENTS_PENDING_SINCE: string | null = '2026-12-23T10:28:16+00:00';
+export const INTENTS_PENDING_SINCE: string | null = null;
 export const PENDING_MAX_MINUTES = 30;

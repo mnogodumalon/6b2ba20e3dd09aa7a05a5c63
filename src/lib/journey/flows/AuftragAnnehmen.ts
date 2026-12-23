@@ -1,9 +1,9 @@
 /**
  * useAuftragAnnehmenFlow — the plumbing of the flow « Auftrag annehmen », generated from the plan.
  *
- * Writes `kunden` (only when the person fills it): asks `kunde_vorname`, `kunde_nachname`, `telefon`, `email`.
+ * Writes `kunden` (only when the person fills it): asks `email`, `telefon`, `kunde_vorname`, `kunde_nachname`.
 Writes `fahrraeder` (only when the person fills it): asks `kunde`, `marke`, `modell`, `rahmennummer`; links `kunde` ← the created `kunden`.
-Writes `auftraege`: asks `fahrrad`, `mechaniker`, `abholtermin`, `beschreibung`; sets `annahmedatum`, `status` itself; links `fahrrad` ← the created `fahrraeder`.
+Writes `auftraege`: asks `fahrrad`, `mechaniker`, `abholtermin`, `beschreibung`; sets `status`, `annahmedatum` itself; links `fahrrad` ← the created `fahrraeder`.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -18,17 +18,17 @@ Writes `auftraege`: asks `fahrrad`, `mechaniker`, `abholtermin`, `beschreibung`;
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useAuftragAnnehmenFlow({
- *     steps: { kunde: 1, fahrrad: 2, mechaniker: 3, kunde_vorname: 4, kunde_nachname: 4, telefon: 4, email: 4, marke: 4, modell: 4, rahmennummer: 4, abholtermin: 4, beschreibung: 4 },
+ *     steps: { kunde: 1, fahrrad: 2, mechaniker: 3, email: 4, telefon: 4, kunde_vorname: 4, kunde_nachname: 4, marke: 4, modell: 4, rahmennummer: 4, abholtermin: 4, beschreibung: 4 },
  *     items: { kunde: r => ({ id: r.id, title: fieldText(r, 'kunde_nachname') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.kunde.select} {...flow.pick('kunde')} />
  *     <EntitySelectStep {...flow.picks.fahrrad.select} {...flow.pick('fahrrad')} />
  *     <EntitySelectStep {...flow.picks.mechaniker.select} {...flow.pick('mechaniker')} />
+ *     <Bound form={flow.forms.kunden} name="email" />
+ *     <Bound form={flow.forms.kunden} name="telefon" />
  *     <Bound form={flow.forms.kunden} name="kunde_vorname" />
  *     <Bound form={flow.forms.kunden} name="kunde_nachname" />
- *     <Bound form={flow.forms.kunden} name="telefon" />
- *     <Bound form={flow.forms.kunden} name="email" />
  *     <Bound form={flow.forms.fahrraeder} name="marke" />
  *     <Bound form={flow.forms.fahrraeder} name="modell" />
  *     <Bound form={flow.forms.fahrraeder} name="rahmennummer" />
@@ -124,14 +124,18 @@ function hasValues(form: StepForm): boolean {
 export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const kunden = useStepForm('kunden', {
-    fields: ["kunde_vorname", "kunde_nachname", "telefon", "email"],
-    steps: only(steps, ["kunde_vorname", "kunde_nachname", "telefon", "email"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["kunde_vorname", "kunde_nachname", "telefon", "email"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["kunde_vorname", "kunde_nachname", "telefon", "email"]),
+    fields: ["email", "telefon", "kunde_vorname", "kunde_nachname"],
+    steps: only(steps, ["email", "telefon", "kunde_vorname", "kunde_nachname"]) as Record<string, number>,
+    // created only when the person fills something: empty, it asks for nothing and has no answers
+    optional: true,
+    initial: only(options.initial as FormValues | undefined, ["email", "telefon", "kunde_vorname", "kunde_nachname"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["email", "telefon", "kunde_vorname", "kunde_nachname"]),
   });
   const fahrraeder = useStepForm('fahrraeder', {
     fields: ["kunde", "marke", "modell", "rahmennummer"],
     steps: only(steps, ["kunde", "marke", "modell", "rahmennummer"]) as Record<string, number>,
+    // created only when the person fills something: empty, it asks for nothing and has no answers
+    optional: true,
     initial: only(options.initial as FormValues | undefined, ["kunde", "marke", "modell", "rahmennummer"]),
     messages: only(options.messages as Record<string, string> | undefined, ["kunde", "marke", "modell", "rahmennummer"]),
   });
@@ -208,8 +212,8 @@ export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {})
       link: { ...(fahrraederFilled ? { fahrrad: 'fahrraeder' } : {}) },
 
       values: (): FormValues => ({
-        annahmedatum: policyFixedValue('auftraege', 'annahmedatum') ?? todayIso(),
         status: policyFixedValue('auftraege', 'status') ?? "angenommen",
+        annahmedatum: policyFixedValue('auftraege', 'annahmedatum') ?? todayIso(),
       }),
 
       // the review shows what this step sets itself — changeable on „Deine Anwendung“, not here
@@ -245,10 +249,10 @@ export function useAuftragAnnehmenFlow(options: AuftragAnnehmenFlowOptions = {})
       if (kind === 'bool') return raw === 'true' || raw === '1' || raw === 'ja';
       return raw;
     };
+    { const v = linkedParams.get('email'); if (v !== null && isEmptyValue(kunden.get('email'))) (kunden.set as (k: string, v: unknown) => void)('email', coerce(kunden, 'email', v)); }
+    { const v = linkedParams.get('telefon'); if (v !== null && isEmptyValue(kunden.get('telefon'))) (kunden.set as (k: string, v: unknown) => void)('telefon', coerce(kunden, 'telefon', v)); }
     { const v = linkedParams.get('kunde_vorname'); if (v !== null && isEmptyValue(kunden.get('kunde_vorname'))) (kunden.set as (k: string, v: unknown) => void)('kunde_vorname', coerce(kunden, 'kunde_vorname', v)); }
     { const v = linkedParams.get('kunde_nachname'); if (v !== null && isEmptyValue(kunden.get('kunde_nachname'))) (kunden.set as (k: string, v: unknown) => void)('kunde_nachname', coerce(kunden, 'kunde_nachname', v)); }
-    { const v = linkedParams.get('telefon'); if (v !== null && isEmptyValue(kunden.get('telefon'))) (kunden.set as (k: string, v: unknown) => void)('telefon', coerce(kunden, 'telefon', v)); }
-    { const v = linkedParams.get('email'); if (v !== null && isEmptyValue(kunden.get('email'))) (kunden.set as (k: string, v: unknown) => void)('email', coerce(kunden, 'email', v)); }
     { const v = linkedParams.get('marke'); if (v !== null && isEmptyValue(fahrraeder.get('marke'))) (fahrraeder.set as (k: string, v: unknown) => void)('marke', coerce(fahrraeder, 'marke', v)); }
     { const v = linkedParams.get('modell'); if (v !== null && isEmptyValue(fahrraeder.get('modell'))) (fahrraeder.set as (k: string, v: unknown) => void)('modell', coerce(fahrraeder, 'modell', v)); }
     { const v = linkedParams.get('rahmennummer'); if (v !== null && isEmptyValue(fahrraeder.get('rahmennummer'))) (fahrraeder.set as (k: string, v: unknown) => void)('rahmennummer', coerce(fahrraeder, 'rahmennummer', v)); }

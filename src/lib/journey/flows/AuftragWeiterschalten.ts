@@ -1,7 +1,7 @@
 /**
  * useAuftragWeiterschaltenFlow — the plumbing of the flow « Auftrag weiterschalten », generated from the plan.
  *
- * Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; asks `mechaniker`, `status`.
+ * Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; asks `status`, `mechaniker`.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -136,10 +136,10 @@ export function useAuftragWeiterschaltenFlow(options: AuftragWeiterschaltenFlowO
   const variantRef = useRef<string | null>(null);   // the end action the person chose (PV-14)
   const [auftraegeTargetId, setAuftraegeTargetId] = useState<string | null>(null);
   const auftraege = useStepForm('auftraege', {
-    fields: ["mechaniker", "status"],
-    steps: only(steps, ["mechaniker", "status"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["mechaniker", "status"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["mechaniker", "status"]),
+    fields: ["status", "mechaniker"],
+    steps: only(steps, ["status", "mechaniker"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["status", "mechaniker"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["status", "mechaniker"]),
   });
   const forms: AuftragWeiterschaltenForms = { auftraege };
   // the editor of a list is not a record of its own: the review and the success
@@ -249,7 +249,7 @@ export function useAuftragWeiterschaltenFlow(options: AuftragWeiterschaltenFlowO
       onSelect: (id: string) => {
         setAuftraegeTargetId(id);
         const rec = picks.auftraege.recordOf(id);
-        if (rec) auftraege.reset({ mechaniker: fieldRef(rec, "mechaniker"), status: fieldLookup(rec, "status")?.key, });
+        if (rec) auftraege.reset({ status: fieldLookup(rec, "status")?.key, mechaniker: fieldRef(rec, "mechaniker"), });
         // survives a reload: in the draft's side data, and as `?record=` in the address (J-8)
         writeJourneyExtra('auftrag-weiterschalten', 'target:auftraege', id);
         mirrorRecordParam(id);

@@ -344,7 +344,7 @@ export function FahrraederDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="marke">{labelFor('marke')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="marke"
-          placeholder="z. B. Cube"
+          placeholder=""
           value={fields.marke ?? ''}
           onChange={e => setFields(f => ({ ...f, marke: e.target.value }))}
           required
@@ -359,7 +359,7 @@ export function FahrraederDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="modell">{labelFor('modell')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="modell"
-          placeholder="z. B. Reaction Hybrid"
+          placeholder=""
           value={fields.modell ?? ''}
           onChange={e => setFields(f => ({ ...f, modell: e.target.value }))}
           required
@@ -374,7 +374,7 @@ export function FahrraederDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rahmennummer">{labelFor('rahmennummer')}</Label>
         <Input
           id="rahmennummer"
-          placeholder="z. B. WSBC601234567"
+          placeholder=""
           value={fields.rahmennummer ?? ''}
           onChange={e => setFields(f => ({ ...f, rahmennummer: e.target.value }))}
         />
@@ -385,7 +385,7 @@ export function FahrraederDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welchem Kunden gehört es?"
+          placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,

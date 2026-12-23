@@ -440,7 +440,7 @@ if (gridIdx >= 0) {
 // owner's prompt asked for). The page opens the flow for the record:
 // flowActionFor(entity, field, id, value) from '@/config/plan'.
 {
-  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"mechaniker": [{"slug": "auftrag-weiterschalten"}], "status": [{"slug": "auftrag-weiterschalten"}, {"slug": "auftrag-weiterschalten", "value": "in_arbeit"}, {"slug": "auftrag-weiterschalten", "value": "fertig"}, {"slug": "auftrag-weiterschalten", "value": "abgeholt"}]}}};
+  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "auftrag-weiterschalten"}, {"slug": "auftrag-weiterschalten", "value": "in_arbeit"}, {"slug": "auftrag-weiterschalten", "value": "fertig"}, {"slug": "auftrag-weiterschalten", "value": "abgeholt"}], "mechaniker": [{"slug": "auftrag-weiterschalten"}]}}};
   const callRe = /\b(update\w+Entry)\s*\(/g;
   let m;
   const hits = [];
@@ -472,7 +472,7 @@ if (gridIdx >= 0) {
 // says „not available“ (Abnahme 5, 04.11.2026: the moderation board's move to
 // FREIGEGEBEN never reached the built flow).
 {
-  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"mechaniker": [{"slug": "auftrag-weiterschalten"}], "status": [{"slug": "auftrag-weiterschalten"}, {"slug": "auftrag-weiterschalten", "value": "in_arbeit"}, {"slug": "auftrag-weiterschalten", "value": "fertig"}, {"slug": "auftrag-weiterschalten", "value": "abgeholt"}]}}};
+  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "auftrag-weiterschalten"}, {"slug": "auftrag-weiterschalten", "value": "in_arbeit"}, {"slug": "auftrag-weiterschalten", "value": "fertig"}, {"slug": "auftrag-weiterschalten", "value": "abgeholt"}], "mechaniker": [{"slug": "auftrag-weiterschalten"}]}}};
   const owned = new Set();
   for (const own of Object.values(OWNED)) for (const f of Object.keys(own.fields)) owned.add(`${own.entity}.${f}`);
   const dead = [];
@@ -813,7 +813,7 @@ if (gridIdx >= 0) {
   // 27c. 26.11.2026: the plan's public pages have BOUND components (widgets/JoinQr) — a hand-named
   // entity or slug is how a QR asked for a page that has no link to that entity. A warning: an
   // overview written before the bound components must not block its next change.
-  const JOIN_PAGES = [];
+  const JOIN_PAGES = [{"component": "ReparaturanfrageQr", "hook": "useReparaturanfrageLink", "slug": "reparaturanfrage", "entity": null}];
   if (JOIN_PAGES.length) {
     const byHand = [];
     for (const file of files) {

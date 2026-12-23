@@ -1,4 +1,56 @@
 {
   "version": 1,
-  "pages": []
+  "pages": [
+    {
+      "slug": "reparaturanfrage",
+      "component": "Reparaturanfrage",
+      "title": "Reparaturanfrage",
+      "endpoints": [
+        {
+          "entity": "auftraege",
+          "op": "create",
+          "fields": [
+            "fahrrad",
+            "annahmedatum",
+            "beschreibung"
+          ],
+          "preset_fields": {
+            "status": "angenommen"
+          },
+          "typed": [
+            "annahmedatum",
+            "beschreibung"
+          ]
+        },
+        {
+          "entity": "fahrraeder",
+          "op": "create",
+          "fields": [
+            "kunde",
+            "marke",
+            "modell"
+          ],
+          "typed": [
+            "marke",
+            "modell"
+          ]
+        },
+        {
+          "entity": "kunden",
+          "op": "create",
+          "fields": [
+            "email",
+            "telefon",
+            "kunde_vorname",
+            "kunde_nachname"
+          ],
+          "typed": [
+            "email",
+            "telefon",
+            "kunde_vorname"
+          ]
+        }
+      ]
+    }
+  ]
 }

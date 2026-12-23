@@ -15,7 +15,7 @@
  *  ✓ useState<AuftraegeDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Auftraege, Fahrraeder, Mechaniker, LookupValue, CreateAuftraege } from '@/types/app';
+import type { Auftraege, Fahrraeder, Mechaniker, Kunden, LookupValue, CreateAuftraege } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -140,6 +140,17 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
     setCreateMechanikerInitial(q);
     setCreateMechanikerOpen(true);
   }
+  // The nested create dialog picks from Kunden, a list THIS dialog has no field for — nobody hands it
+  // in. Read once, when that dialog first opens; a failed read leaves it empty, as it was before.
+  const [nestedKundenList, setNestedKundenList] = useState<Kunden[] | null>(null);
+  useEffect(() => {
+    if (!(createFahrraederOpen) || nestedKundenList !== null) return;
+    let alive = true;
+    LivingAppsService.getKunden()
+      .then(list => { if (alive) setNestedKundenList(list); })
+      .catch(() => { if (alive) setNestedKundenList([]); });
+    return () => { alive = false; };
+  }, [createFahrraederOpen, nestedKundenList]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
   const PLAN_CREATE_PRESETS: Partial<CreateAuftraege> = {"status": "angenommen"};
@@ -384,7 +395,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="fahrrad">{labelFor('fahrrad')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="fahrrad"
-          placeholder="Welches Fahrrad?"
+          placeholder=""
           items={fahrraederListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('fahrraeder', r.fields as Record<string, unknown>) || r.record_id,
@@ -404,7 +415,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="mechaniker">{labelFor('mechaniker')}</Label>
         <Combobox
           id="mechaniker"
-          placeholder="Welcher Mechaniker?"
+          placeholder=""
           items={mechanikerListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('mechaniker', r.fields as Record<string, unknown>) || r.record_id,
@@ -421,7 +432,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="annahmedatum">{labelFor('annahmedatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="annahmedatum"
-          placeholder="Wann wurde es angenommen?"
+          placeholder=""
           mode="date"
           value={fields.annahmedatum ?? null}
           onChange={v => setFields(f => ({ ...f, annahmedatum: v ?? undefined }))}
@@ -437,7 +448,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="abholtermin">{labelFor('abholtermin')}</Label>
         <DatePicker
           id="abholtermin"
-          placeholder="Wann wird es abgeholt?"
+          placeholder=""
           mode="date"
           value={fields.abholtermin ?? null}
           onChange={v => setFields(f => ({ ...f, abholtermin: v ?? undefined }))}
@@ -511,7 +522,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="beschreibung">{labelFor('beschreibung')}</Label>
         <Textarea
           id="beschreibung"
-          placeholder="Was soll repariert werden?"
+          placeholder=""
           value={fields.beschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, beschreibung: e.target.value }))}
           rows={3}
@@ -944,7 +955,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         defaultValues={createFahrraederInitial
           ? ({ marke: createFahrraederInitial } as any)
           : undefined}
-        kundenList={[]}
+        kundenList={nestedKundenList ?? []}
       />
     )}
     {createMechanikerOpen && (

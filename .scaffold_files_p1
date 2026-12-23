@@ -915,6 +915,10 @@ const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 const FlowsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FlowsPage })));
 // <custom:imports>
+const IntentAuftragAnnehmenPage = lazy(() => import('@/pages/intents/AuftragAnnehmenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentErsatzteileErfassenPage = lazy(() => import('@/pages/intents/ErsatzteileErfassenPage'));
+const IntentAuftragWeiterschaltenPage = lazy(() => import('@/pages/intents/AuftragWeiterschaltenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -1024,6 +1028,9 @@ export default function App() {
                 <Route path="ablaeufe/:slug" element={<FlowsPage />} />
                 <Route path="ablaeufe/:slug/:tab" element={<FlowsPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/auftrag-annehmen" element={<Suspense fallback={<DashboardSkeleton />}><IntentAuftragAnnehmenPage /></Suspense>} />
+                <Route path="intents/ersatzteile-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentErsatzteileErfassenPage /></Suspense>} />
+                <Route path="intents/auftrag-weiterschalten" element={<Suspense fallback={<DashboardSkeleton />}><IntentAuftragWeiterschaltenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

@@ -109,6 +109,12 @@ export interface StepFormOptions {
    *  is an instruction („Bitte … eingeben.“), and a page may say it better. */
   messages?: Record<string, string | FieldMessages>;
   initial?: FormValues;
+  /** A record this flow creates only IF the person fills something — the „or create a new one“ next
+   *  to a pick. While every field is empty the form asks for nothing: no field is required, it
+   *  validates, and it has no answers for the review. With the first value its required fields count.
+   *  (Live 23.12.2026: customer and bicycle picked from the list, and the review still listed the new
+   *  customer's first name as „Noch offen“ — the confirm stayed locked, a dead end.) */
+  optional?: boolean;
   /** Prefix for element ids (default: the entity key). */
   id?: string;
   /** Browser autofill of the person's OWN data (given-name, email, postal-code, …
@@ -466,8 +472,12 @@ export function useStepForm<E extends EntityKey>(entity: E, options: StepFormOpt
 
   const fieldId = useCallback((key: string) => `${formId}-${key}`, [formId]);
   const errorId = useCallback((key: string) => `${formId}-${key}-error`, [formId]);
+  // an optional form nobody filled is not there (read from the refs: a click right after a change sees it)
+  const untouchedOptional = (): boolean =>
+    options.optional === true && !keysRef.current.some(k => !isEmptyValue(valuesRef.current[k]));
   const isRequired = useCallback(
     (key: string) =>
+      untouchedOptional() ? false :
       policyRequired(entity, key) ?? requiredOverride[key] ?? (key === occupancyResource && keys.includes(key) ? true : rules[key]?.required ?? false),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [requiredOverride, rules, occupancyResource, keys, entity, policyVersion],
@@ -784,6 +794,7 @@ export function useStepForm<E extends EntityKey>(entity: E, options: StepFormOpt
   };
 
   const summary = (): SummaryItem[] => {
+    if (untouchedOptional()) return [];
     const values = valuesRef.current;
     const items: SummaryItem[] = [];
     const rangeByFrom = new Map<string, { from: string; to: string }>();

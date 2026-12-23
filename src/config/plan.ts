@@ -19,7 +19,7 @@ export const SYSTEM_ASSIGNED: Record<string, string[]> = {};
 export const PLAN_SENTENCES: Record<string, string[]> = {
   "auftrag-annehmen": [
     "Legt an: auftraege, fahrraeder, kunden",
-    "Automatisch: annahmedatum (heutiges Datum, automatisch), status (fester Wert „angenommen“)"
+    "Automatisch: status (fester Wert „angenommen“), annahmedatum (heutiges Datum, automatisch)"
   ],
   "ersatzteile-erfassen": [
     "Legt an: ersatzteile"
@@ -39,17 +39,17 @@ export const NOUNS: Record<string, { one: string; many: string }> = {
     "one": "Kunde",
     "many": "Kunden"
   },
-  "mechaniker": {
-    "one": "Mechaniker",
-    "many": "Mechaniker"
+  "auftraege": {
+    "one": "Auftrag",
+    "many": "Aufträge"
   },
   "fahrraeder": {
     "one": "Fahrrad",
     "many": "Fahrräder"
   },
-  "auftraege": {
-    "one": "Auftrag",
-    "many": "Aufträge"
+  "mechaniker": {
+    "one": "Mechaniker",
+    "many": "Mechaniker"
   },
   "ersatzteile": {
     "one": "Ersatzteil",
@@ -93,11 +93,6 @@ export interface FlowOwner { slug: string; value?: string }
  *  (check-dashboard gate 25). */
 export const FLOW_OWNED: Record<string, Record<string, FlowOwner[]>> = {
   "auftraege": {
-    "mechaniker": [
-      {
-        "slug": "auftrag-weiterschalten"
-      }
-    ],
     "status": [
       {
         "slug": "auftrag-weiterschalten"
@@ -113,6 +108,11 @@ export const FLOW_OWNED: Record<string, Record<string, FlowOwner[]>> = {
       {
         "slug": "auftrag-weiterschalten",
         "value": "abgeholt"
+      }
+    ],
+    "mechaniker": [
+      {
+        "slug": "auftrag-weiterschalten"
       }
     ]
   }
