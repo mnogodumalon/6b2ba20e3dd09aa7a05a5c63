@@ -114,6 +114,18 @@
   --radius-md: 0.625rem;
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
+  /* The DS knows three radii (5, 10, 20px). The steps Tailwind has beyond them are set onto the nearest,
+     so a class in ANY file — an agent-written page too — lands on the scale: xs was 2px, 2xl 16px, 3xl 24px. */
+  --radius-xs: 0.3125rem;
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+  /* The DS has the weights 400, 500, 600 — `font-bold` and heavier are its semibold. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  /* 30px is not on the DS scale (12, 14, 16, 20, 24, 32): `text-3xl` is klar-text-desktop-title-hero. */
+  --text-3xl: 2rem;
   /* Figma shadows: subtle warm grey + soft card elevation */
   --shadow-sm: var(--elevation-sm);
   --shadow: var(--elevation-sm);
@@ -219,7 +231,7 @@
   --warning-strong-foreground: #f9f8f7; /* klar: color-text-warning-on-secondary */
 
   --border: #e5e7eb;                 /* klar: color-border-default-secondary */
-  --input: #d9d9d9;                  /* klar: color-text-default-tertiary */
+  --input: #e5e7eb;                  /* klar: color-border-default-secondary */
   --ring: #c94300;                   /* klar: color-border-brand-primary */
   --field-focus: #767676;            /* klar: color-border-default-primary */
   --scrim: #9b9b9b80;                /* klar: color-background-disabled-overlay */
@@ -285,7 +297,7 @@
   --warning-strong-foreground: #ffda6e; /* klar: color-text-warning-on-secondary */
 
   --border: #3d3d3d;                 /* klar: color-border-default-secondary */
-  --input: #5c5c5c;                  /* klar: color-text-default-tertiary */
+  --input: #3d3d3d;                  /* klar: color-border-default-secondary */
   --ring: #e2540e;                   /* klar: color-border-brand-primary */
   --field-focus: #767676;            /* klar: color-border-default-primary */
   --scrim: #2a292880;                /* klar: color-background-disabled-overlay */
@@ -309,13 +321,14 @@
   --info-border: #1e3a8a;            /* klar: color-background-info-secondary */
   --nav-here: #e2540e;               /* klar: color-text-brand-primary */
 
-  /* A shadow is invisible on a dark page: every elevation also draws a hairline
-     (background-neutral-tertiary / border-default-secondary), else a card and the page run together. */
-  --elevation-sm: 0 0 0 1px #2a2928;
-  --elevation-md: 0 0 0 1px #2a2928, 0 4px 16px 0 rgba(0, 0, 0, 0.3);
-  --elevation-lg: 0 0 0 1px #2a2928, 0 8px 32px 0 rgba(0, 0, 0, 0.35);
-  --elevation-xl: 0 0 0 1px #3d3d3d, 0 8px 32px 0 rgba(0, 0, 0, 0.45);
-  --elevation-2xl: 0 0 0 1px #3d3d3d, 0 12px 48px 0 rgba(0, 0, 0, 0.55);
+  /* The dark halves of klar-shadow-panels / klar-shadow-modal, nothing added: until 0.0.711 every
+     elevation also drew a 1px hairline and a heavier shadow of our own, and a card here looked unlike a
+     panel of the shell next to it. */
+  --elevation-sm: 0 0 1rem #00000029;
+  --elevation-md: 0 0 1rem #00000029;
+  --elevation-lg: 0 0.5rem 1rem #00000029;
+  --elevation-xl: 0 0.5rem 1rem #00000029;
+  --elevation-2xl: 0 0.5rem 1rem #00000029;
 }
 /* ── The palette, mirrored ──────────────────────────────────────────────
  * Tailwind's palette classes resolve to `--color-<hue>-<step>`. In the dark
